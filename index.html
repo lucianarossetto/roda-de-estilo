@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Roda de Estilo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=Raleway:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--vinho:#6E0734;--vinho2:#8A1B49;--dour:#B49557;--creme:#FAF7F2;--bege:#EDE2D6;--graf:#2B2426}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--creme);color:var(--graf);font-family:'Raleway',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:22px 20px 40px;display:flex;flex-direction:column}
+.brand{text-align:center;font-size:11px;letter-spacing:5px;color:var(--dour);font-weight:600;margin:6px 0 18px}
+h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;color:var(--vinho);line-height:1.2}
+h1{font-size:34px}h2{font-size:26px}
+h1 em,h2 em{font-style:italic;color:var(--dour)}
+p{line-height:1.55;font-size:16px}
+.sub{color:#5a4a4f;margin-top:12px}
+.rule{width:60px;height:2px;background:var(--dour);margin:20px 0}
+label{display:block;font-weight:600;font-size:14px;margin:18px 0 6px;color:var(--vinho)}
+input{width:100%;padding:14px;border:1.5px solid #d9c9bb;border-radius:12px;font-size:16px;background:#fff;font-family:inherit;color:var(--graf)}
+input:focus{outline:none;border-color:var(--vinho)}
+.hint{font-size:13px;color:#6b5a60;margin-top:8px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:16px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;background:var(--vinho);color:#fff;margin-top:22px}
+.btn.alt{background:transparent;color:var(--vinho);border:1.5px solid var(--vinho)}
+.btn:active{transform:scale(.99)}
+.msg{color:#a3162f;font-size:14px;margin-top:10px;min-height:18px}
+.prog{height:5px;background:var(--bege);border-radius:5px;overflow:hidden;margin:2px 0 8px}
+.prog i{display:block;height:100%;background:var(--vinho);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6b5a60}
+.back{background:none;border:0;color:var(--vinho);font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;padding:6px 0}
+.q{margin:18px 0 16px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;text-align:left;background:#fff;border:1.5px solid #e2d4c6;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.4;font-family:inherit;color:var(--graf);cursor:pointer;transition:.15s}
+.opt:active,.opt.sel{background:var(--vinho);color:#fff;border-color:var(--vinho)}
+.card{background:#fff;border:1.5px solid #e2d4c6;border-radius:18px;padding:18px;margin-top:16px}
+.rank{display:flex;gap:14px;align-items:flex-start}
+.num{font-family:'Playfair Display',serif;font-style:italic;font-size:44px;color:var(--dour);line-height:1;width:34px;flex-shrink:0}
+.rank h3{font-family:'Playfair Display',serif;font-weight:500;font-size:25px;color:var(--vinho)}
+.words{font-size:14px;color:var(--vinho2);font-weight:600;margin:4px 0 8px}
+.bar{height:6px;background:var(--bege);border-radius:6px;margin:10px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--dour)}
+.small{font-size:13.5px;color:#5a4a4f;margin-top:8px;line-height:1.5}
+.foot{text-align:center;font-size:12px;color:#8a7a7f;margin-top:30px;letter-spacing:.5px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+(function(){
+var WHATS='5511919511145';
+var ST={
+ N:{n:'Natural',w:'Essencialismo, espontaneidade, naturalidade e conforto'},
+ P:{n:'Ponderada',w:'Atemporalidade, discrição, segurança e adequação'},
+ S:{n:'Sofisticada',w:'Refinamento, exclusividade, equilíbrio e perfeição'},
+ O:{n:'Nostálgica',w:'Gentileza, leveza, sensibilidade e acessibilidade'},
+ I:{n:'Inovadora',w:'Ousadia, fashion e o novo'},
+ C:{n:'Contemporânea',w:'Versatilidade, casualidade, atualidade e praticidade'},
+ T:{n:'Teatral',w:'Cosmopolita, dramaticidade, firmeza e impacto'},
+ J:{n:'Jovial',w:'Prazer, vivacidade, descontração e diversão'},
+ A:{n:'Artística',w:'Unicidade, expressividade, criatividade e originalidade'},
+ G:{n:'Glamourosa',w:'Magnetismo, exuberância, vaidade e sensualidade'}
+};
+var Q=[
+ {t:'Quando penso nas minhas roupas...',b:0,o:{
+  N:'Adoro peças básicas, modelagens soltas e confortáveis',
+  P:'Adoro usar alfaiataria clássica',
+  S:'Adoro usar roupas exclusivas de grife',
+  O:'Adoro usar peças que tenham um significado importante para mim',
+  I:'Adoro usar peças inspiradas na temporada',
+  C:'Adoro combinar peças básicas com peças da moda validada',
+  T:'Adoro peças estruturadas, geométricas e oversized',
+  J:'Adoro usar camisetas com estampas divertidas',
+  A:'Adoro misturar peças diferentes e usá-las de uma maneira nada convencional',
+  G:'Adoro usar peças justas e com brilho'}},
+ {t:'Nas cores, eu...',b:0,o:{
+  N:'Uso cores básicas e neutras',
+  P:'Uso cores neutras e combinações discretas',
+  S:'Uso looks monocromáticos ou bicolores',
+  O:'Uso cores em tons pastel',
+  I:'Uso as cores recém-lançadas nos desfiles de moda',
+  C:'Combino cores básicas e neutras com cores da moda',
+  T:'Uso cores contrastantes no meu look',
+  J:'Uso cores vibrantes',
+  A:'Uso diversas cores e combino elas do meu jeito',
+  G:'Uso cores chamativas, brilhantes e metalizadas'}},
+ {t:'Nos acessórios, eu...',b:0,o:{
+  N:'Quase não uso acessórios',
+  P:'Uso joias ou semijoias discretas, clássicas e de qualidade',
+  S:'Uso joias ou semijoias exclusivas e de grife',
+  O:'Uso acessórios delicados',
+  I:'Uso acessórios recém-lançados nos desfiles de moda',
+  C:'Uso acessórios práticos e modernos',
+  T:'Uso poucos acessórios, porém grandes e impactantes',
+  J:'Uso acessórios divertidos e coloridos',
+  A:'Uso acessórios de estilos diferentes de maneira singular',
+  G:'Uso acessórios chamativos, barulhentos e com brilho'}},
+ {t:'Na hora de escolher, eu...',b:0,o:{
+  N:'Priorizo roupas básicas, simples e confortáveis',
+  P:'Priorizo roupas clássicas e atemporais',
+  S:'Priorizo roupas sofisticadas e exclusivas',
+  O:'Priorizo roupas com detalhes sutis',
+  I:'Priorizo roupas da última tendência da moda',
+  C:'Priorizo roupas versáteis e atuais',
+  T:'Priorizo roupas assimétricas e desproporcionais',
+  J:'Priorizo roupas divertidas e confortáveis',
+  A:'Priorizo combinar minhas roupas de uma forma criativa e diferente',
+  G:'Priorizo roupas que destacam as formas do meu corpo'}},
+ {t:'Quando as pessoas olham para mim, eu transpareço...',b:1,o:{
+  N:'Simplicidade e informalidade',
+  P:'Seriedade e formalidade',
+  S:'Requinte e status',
+  O:'Suavidade e acessibilidade',
+  I:'Inovação e ousadia',
+  C:'Praticidade e modernidade',
+  T:'Firmeza e distanciamento',
+  J:'Jovialidade e diversão',
+  A:'Criatividade e originalidade',
+  G:'Glamour e sensualidade'}},
+ {t:'Se eu tivesse que me descrever...',b:1,o:{
+  N:'Sou informal, espontânea e desapegada',
+  P:'Sou séria, discreta e organizada',
+  S:'Sou perfeccionista, seletiva e impecável',
+  O:'Sou amigável, atenciosa e compreensiva',
+  I:'Sou antenada, arrojada e fashion',
+  C:'Sou ativa, prática e moderna',
+  T:'Sou firme, impetuosa e audaciosa',
+  J:'Sou descontraída, alegre e lúdica',
+  A:'Sou expressiva, excêntrica e fora do padrão',
+  G:'Sou atraente, confiante e valiosa'}},
+ {t:'Qual palavra mais combina com você?',b:1,o:{
+  N:'Naturalidade',P:'Discrição',S:'Refinamento',O:'Gentileza',I:'Ousadia',
+  C:'Versatilidade',T:'Impacto',J:'Diversão',A:'Criatividade',G:'Magnetismo'}}
+];
+var app=document.getElementById('app');
+var S={nome:'',tel:'',ans:[],i:-1,orders:[]};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+Q.forEach(function(q,k){S.orders[k]=shuf(Object.keys(q.o))});
+var BR='<div class="brand">LUCIANA ROSSETTO</div>';
+var FT='<div class="foot">Metodologia francesa | +20 anos no corporativo</div>';
+function intro(){
+ app.innerHTML=BR+'<h1>Descubra o seu <em>estilo</em></h1><p class="sub">Um quiz rápido, de 7 perguntas, baseado na Roda de Estilo que a Luciana usa nas consultorias. Você vai conhecer os 3 estilos mais marcantes da sua imagem.</p><div class="rule"></div>'+
+ '<label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Como posso te chamar?" value="'+esc(S.nome)+'">'+
+ '<label for="tel">Seu WhatsApp com DDD</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" value="'+esc(S.tel)+'">'+
+ '<p class="hint">Usado apenas pela equipe da Luciana Rossetto para falar com você sobre o seu resultado.</p>'+
+ '<button class="btn" id="go">Começar o quiz</button><div class="msg" id="msg"></div>'+FT;
+ document.getElementById('nome').oninput=function(e){S.nome=e.target.value};
+ document.getElementById('tel').oninput=function(e){S.tel=e.target.value};
+ document.getElementById('go').onclick=function(){
+  var d=S.tel.replace(/\D/g,'');
+  if(!S.nome.trim()){document.getElementById('msg').textContent='Informe o seu nome para continuar.';return}
+  if(d.length<10||d.length>13){document.getElementById('msg').textContent='Informe o seu WhatsApp com DDD para continuar.';return}
+  S.i=0;render();
+ };
+}
+function render(){
+ if(S.i<0){intro();return}
+ if(S.i>=Q.length){result();return}
+ var q=Q[S.i],pct=Math.round(S.i/Q.length*100);
+ var h=BR+'<div class="top"><button class="back" id="back">'+(S.i>0?'Voltar':'')+'</button><span>'+(S.i+1)+' de '+Q.length+'</span></div><div class="prog"><i style="width:'+pct+'%"></i></div>'+
+ '<h2 class="q">'+esc(q.t)+'</h2><div class="opts">';
+ S.orders[S.i].forEach(function(k){h+='<button class="opt'+(S.ans[S.i]===k?' sel':'')+'" data-k="'+k+'">'+esc(q.o[k])+'</button>'});
+ h+='</div>'+FT;
+ app.innerHTML=h;window.scrollTo(0,0);
+ var b=document.getElementById('back');b.onclick=function(){if(S.i>0){S.i--;render()}};
+ Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(el){
+  el.onclick=function(){S.ans[S.i]=el.getAttribute('data-k');el.classList.add('sel');setTimeout(function(){S.i++;render()},220)};
+ });
+}
+function score(){
+ var sc={},bh={};Object.keys(ST).forEach(function(k){sc[k]=0;bh[k]=0});
+ S.ans.forEach(function(k,i){sc[k]++;if(Q[i].b)bh[k]++});
+ var arr=Object.keys(ST).map(function(k){return{k:k,s:sc[k],b:bh[k]}});
+ arr.sort(function(a,b){return b.s-a.s||b.b-a.b||(Math.random()<.5?-1:1)});
+ return arr.filter(function(x){return x.s>0}).slice(0,3);
+}
+function result(){
+ var top=score(),max=top[0].s,nome=S.nome.trim().split(' ')[0];
+ var names=top.map(function(x,i){return(i+1)+') '+ST[x.k].n});
+ var txt='Olá! Fiz o Quiz Roda de Estilo.\nNome: '+S.nome.trim()+'\nWhatsApp: '+S.tel.trim()+'\nMeus 3 estilos mais marcantes: '+names.join(', ')+'.';
+ var wa='https://wa.me/'+WHATS+'?text='+encodeURIComponent(txt);
+ var h=BR+'<h1>'+esc(nome)+', seus estilos <em>mais marcantes</em></h1><p class="sub">A maioria das mulheres transita por até 3 estilos. Eles são a base do trabalho de imagem na consultoria.</p>';
+ top.forEach(function(x,i){
+  var st=ST[x.k];
+  h+='<div class="card"><div class="rank"><div class="num">'+(i+1)+'</div><div style="flex:1"><h3>'+st.n+'</h3><div class="words">'+st.w+'</div><div class="bar"><i style="width:'+Math.round(x.s/max*100)+'%"></i></div><div class="small">'+x.s+' de '+Q.length+' respostas</div></div></div></div>';
+ });
+ h+='<p class="small" style="margin-top:18px">Este resultado é um ponto de partida. Na consultoria, a análise considera também a sua rotina, o seu corpo e o que você deseja comunicar.</p>'+
+ '<a class="btn" href="'+wa+'" target="_blank" rel="noopener">Enviar meu resultado para a Luciana</a>'+
+ '<button class="btn alt" id="again">Refazer o quiz</button>'+FT;
+ app.innerHTML=h;window.scrollTo(0,0);
+ document.getElementById('again').onclick=function(){S.ans=[];S.i=0;Q.forEach(function(q,k){S.orders[k]=shuf(Object.keys(q.o))});render()};
+}
+render();
+})();
+</script>
+</body>
+</html>
