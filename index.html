@@ -142,7 +142,7 @@ Q.forEach(function(q,k){S.orders[k]=shuf(Object.keys(q.o))});
 var BR='<div class="brand">LUCIANA ROSSETTO</div>';
 var FT='<div class="foot">Metodologia francesa | +20 anos no corporativo</div>';
 function intro(){
- app.innerHTML=BR+'<h1>Descubra o seu <em>estilo</em></h1><p class="sub">Um quiz rápido, de 7 perguntas, baseado na Roda de Estilo que a Luciana usa nas consultorias. Você vai conhecer os 3 estilos mais marcantes da sua imagem.</p><div class="rule"></div>'+
+ app.innerHTML=BR+'<h1>Descubra o seu <em>estilo</em></h1><p class="sub">Um quiz rápido, de 7 perguntas, baseado na Roda de Estilo que a Luciana usa nas consultorias. Em cada pergunta, você pode escolher até 3 respostas. Você vai conhecer os 3 estilos mais marcantes da sua imagem.</p><div class="rule"></div>'+
  '<label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" placeholder="Como posso te chamar?" value="'+esc(S.nome)+'">'+
  '<label for="tel">Seu WhatsApp com DDD</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" value="'+esc(S.tel)+'">'+
  '<p class="hint">Usado apenas pela equipe da Luciana Rossetto para falar com você sobre o seu resultado.</p>'+
@@ -160,19 +160,32 @@ function render(){
  if(S.i<0){intro();return}
  if(S.i>=Q.length){result();return}
  var q=Q[S.i],pct=Math.round(S.i/Q.length*100);
+ var sel=S.ans[S.i]||[];S.ans[S.i]=sel;
  var h=BR+'<div class="top"><button class="back" id="back">'+(S.i>0?'Voltar':'')+'</button><span>'+(S.i+1)+' de '+Q.length+'</span></div><div class="prog"><i style="width:'+pct+'%"></i></div>'+
- '<h2 class="q">'+esc(q.t)+'</h2><div class="opts">';
- S.orders[S.i].forEach(function(k){h+='<button class="opt'+(S.ans[S.i]===k?' sel':'')+'" data-k="'+k+'">'+esc(q.o[k])+'</button>'});
- h+='</div>'+FT;
+ '<h2 class="q">'+esc(q.t)+'</h2><p class="hint" id="cnt" style="margin:-6px 0 14px"></p><div class="opts">';
+ S.orders[S.i].forEach(function(k){h+='<button class="opt'+(sel.indexOf(k)>-1?' sel':'')+'" data-k="'+k+'">'+esc(q.o[k])+'</button>'});
+ h+='</div><div class="msg" id="msg"></div><button class="btn" id="nx">'+(S.i===Q.length-1?'Ver meu resultado':'Próxima pergunta')+'</button>'+FT;
  app.innerHTML=h;window.scrollTo(0,0);
- var b=document.getElementById('back');b.onclick=function(){if(S.i>0){S.i--;render()}};
+ function cnt(){document.getElementById('cnt').textContent='Escolha até 3 opções que mais combinam com você. Escolhidas: '+sel.length+' de 3.'}
+ cnt();
+ document.getElementById('back').onclick=function(){if(S.i>0){S.i--;render()}};
  Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(el){
-  el.onclick=function(){S.ans[S.i]=el.getAttribute('data-k');el.classList.add('sel');setTimeout(function(){S.i++;render()},220)};
+  el.onclick=function(){
+   var k=el.getAttribute('data-k'),ix=sel.indexOf(k),m=document.getElementById('msg');
+   if(ix>-1){sel.splice(ix,1);el.classList.remove('sel');m.textContent=''}
+   else if(sel.length>=3){m.textContent='Você já escolheu 3. Toque em uma escolhida para retirá-la.';return}
+   else{sel.push(k);el.classList.add('sel');m.textContent=''}
+   cnt();
+  };
  });
+ document.getElementById('nx').onclick=function(){
+  if(sel.length<1){document.getElementById('msg').textContent='Escolha pelo menos 1 opção.';return}
+  S.i++;render();
+ };
 }
 function score(){
  var sc={},bh={};Object.keys(ST).forEach(function(k){sc[k]=0;bh[k]=0});
- S.ans.forEach(function(k,i){sc[k]++;if(Q[i].b)bh[k]++});
+ S.ans.forEach(function(arr,i){(arr||[]).forEach(function(k){sc[k]++;if(Q[i].b)bh[k]++})});
  var arr=Object.keys(ST).map(function(k){return{k:k,s:sc[k],b:bh[k]}});
  arr.sort(function(a,b){return b.s-a.s||b.b-a.b||(Math.random()<.5?-1:1)});
  return arr.filter(function(x){return x.s>0}).slice(0,3);
@@ -185,7 +198,7 @@ function result(){
  var h=BR+'<h1>'+esc(nome)+', seus estilos <em>mais marcantes</em></h1><p class="sub">A maioria das mulheres transita por até 3 estilos. Eles são a base do trabalho de imagem na consultoria.</p>';
  top.forEach(function(x,i){
   var st=ST[x.k];
-  h+='<div class="card"><div class="rank"><div class="num">'+(i+1)+'</div><div style="flex:1"><h3>'+st.n+'</h3><div class="words">'+st.w+'</div><div class="bar"><i style="width:'+Math.round(x.s/max*100)+'%"></i></div><div class="small">'+x.s+' de '+Q.length+' respostas</div></div></div></div>';
+  h+='<div class="card"><div class="rank"><div class="num">'+(i+1)+'</div><div style="flex:1"><h3>'+st.n+'</h3><div class="words">'+st.w+'</div><div class="bar"><i style="width:'+Math.round(x.s/max*100)+'%"></i></div><div class="small">presente em '+x.s+' de '+Q.length+' perguntas</div></div></div></div>';
  });
  h+='<p class="small" style="margin-top:18px">Este resultado é um ponto de partida. Na consultoria, a análise considera também a sua rotina, o seu corpo e o que você deseja comunicar.</p>'+
  '<a class="btn" href="'+wa+'" target="_blank" rel="noopener">Enviar meu resultado para a Luciana</a>'+
